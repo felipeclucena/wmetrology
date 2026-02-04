@@ -1,577 +1,194 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEG Metrology</title>
-
-<!-- Tailwind -->
-<script src="https://cdn.tailwindcss.com"></script>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- Lucide Icons -->
-<script src="https://unpkg.com/lucide@latest"></script>
-
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: Roboto, sans-serif; }
-
-body {
-  display: flex;
-  height: 100vh;
-  background: #f4f6f9;
-}
-
-/* MENU LATERAL */
-.sidebar {
-  width: 260px;
-  background: linear-gradient(180deg, #005aa3, #003d73);
-  color: white;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  font-size: 20px;
-  margin-bottom: 25px;
-  font-weight: 600;
-}
-
-.menu-item {
-  padding: 12px 14px;
-  margin-bottom: 6px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s;
-  font-size: 14px;
-}
-
-.menu-item:hover,
-.menu-item.active {
-  background: rgba(255,255,255,0.15);
-}
-
-/* CONTEÚDO */
-.content {
-  flex: 1;
-  padding: 20px 25px;
-  overflow-y: auto;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEG Metrology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background: #f4f6f9; overflow: hidden; }
+        .sidebar { width: 260px; background: linear-gradient(180deg, #005aa3, #003d73); color: white; padding: 20px; flex-shrink: 0; }
+        .menu-item { padding: 12px 14px; margin-bottom: 6px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+        .menu-item:hover, .menu-item.active { background: rgba(255,255,255,0.15); }
+        .content { flex: 1; padding: 25px; overflow-y: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
 </head>
 <body>
 
-<!-- MENU -->
 <div class="sidebar">
-  <h2>WEG Metrology</h2>
-
-  <div class="menu-item active" onclick="showPage('dashboard')">📊 Dashboard</div>
-  <div class="menu-item" onclick="showPage('instruments')">📏 Instrumentos</div>
-  <div class="menu-item" onclick="showPage('calibrations')">⚙️ Calibrações</div>
-  <div class="menu-item" onclick="showPage('labs')">🏭 Laboratórios</div>
-  <div class="menu-item" onclick="showPage('nc')">⚠️ Não Conformidades</div>
-  <div class="menu-item" onclick="showPage('reports')">📑 Relatórios</div>
+    <h2 class="text-xl font-bold mb-8">WEG Metrology</h2>
+    <nav>
+        <div class="menu-item active" onclick="showPage('dashboard', this)"><i data-lucide="layout-dashboard"></i> Dashboard</div>
+        <div class="menu-item" onclick="showPage('instruments', this)"><i data-lucide="ruler"></i> Instrumentos</div>
+        <div class="menu-item" onclick="showPage('calibrations', this)"><i data-lucide="settings"></i> Calibrações</div>
+        <div class="menu-item" onclick="showPage('labs', this)"><i data-lucide="factory"></i> Laboratórios</div>
+        <div class="menu-item" onclick="showPage('nc', this)"><i data-lucide="alert-circle"></i> Não Conformidades</div>
+        <div class="menu-item" onclick="showPage('reports', this)"><i data-lucide="file-text"></i> Relatórios</div>
+    </nav>
 </div>
 
-<!-- CONTEÚDO -->
 <div class="content">
+    <div id="dashboard" class="page active">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Dashboard Metrológico</h1>
+                <p class="text-slate-500 text-sm">Planta Jaraguá do Sul • Unidade WMO</p>
+            </div>
+        </div>
 
-<!-- ================= DASHBOARD ================= -->
-<div id="dashboard" class="page active">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-blue-600 mb-4"><i data-lucide="ruler"></i></div>
+                <h3 id="totalInstruments" class="text-2xl font-black text-slate-800">0</h3>
+                <p class="text-[10px] font-black text-slate-400 uppercase">Instrumentos</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-rose-500 mb-4"><i data-lucide="alert-triangle"></i></div>
+                <h3 id="ncPercentage" class="text-2xl font-black text-slate-800">0%</h3>
+                <p class="text-[10px] font-black text-slate-400 uppercase">Taxa NC</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-emerald-600 mb-4"><i data-lucide="check-circle"></i></div>
+                <h3 id="schedulePercentage" class="text-2xl font-black text-slate-800">0%</h3>
+                <p class="text-[10px] font-black text-slate-400 uppercase">Aderência ao Plano</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-slate-800 mb-4"><i data-lucide="clipboard-list"></i></div>
+                <h3 class="text-2xl font-black text-slate-800">12</h3>
+                <p class="text-[10px] font-black text-slate-400 uppercase">Ordens Abertas</p>
+            </div>
+        </div>
 
-<div class="space-y-8 pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <canvas id="barChart" height="150"></canvas>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <canvas id="areaChart" height="150"></canvas>
+            </div>
+        </div>
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Metrológico</title>
-
-<!-- Tailwind CDN -->
-<script src="https://cdn.tailwindcss.com"></script>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- Lucide Icons -->
-<script src="https://unpkg.com/lucide@latest"></script>
-
-<style>
-body { background:#f8fafc; }
-</style>
-</head>
-<body class="p-6">
-
-<div class="space-y-8 pb-10">
-
-<!-- HEADER -->
-<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-  <div>
-    <h1 class="text-2xl font-bold text-slate-800">Dashboard Metrológico</h1>
-    <p class="text-slate-500 text-sm">Visão consolidada da planta Jaraguá do Sul • Unidade WMO</p>
-  </div>
-  <div class="flex items-center gap-3">
-    <div class="flex items-center gap-2 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-sm">
-      <i data-lucide="filter" class="text-blue-500 w-4"></i>
-      <select id="workCenterFilter" class="text-xs font-bold text-slate-600 bg-transparent focus:outline-none">
-        <option value="all">Todos Centros de Trabalho</option>
-        <option value="usinagem">Usinagem A</option>
-        <option value="manutencao">Manutenção</option>
-        <option value="qualidade">Qualidade</option>
-      </select>
-    </div>
-    <button class="p-2 bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-blue-600 shadow-sm">
-      <i data-lucide="calendar" class="w-5"></i>
-    </button>
-  </div>
-</div>
-
-<!-- KPI CARDS -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-
-  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-blue-600 shadow-lg">
-        <i data-lucide="ruler"></i>
-      </div>
-    </div>
-    <h3 id="totalInstruments" class="text-2xl font-black text-slate-800">0</h3>
-    <p class="text-[10px] font-black text-slate-400 uppercase">Instrumentos</p>
-    <div class="mt-4 pt-4 border-t border-slate-100">
-      <p class="text-[10px] font-bold text-slate-500 uppercase">Total em inventário</p>
-    </div>
-  </div>
-
-  <div id="ncCard" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-rose-500 shadow-lg">
-        <i data-lucide="alert-triangle"></i>
-      </div>
-    </div>
-    <h3 id="ncPercentage" class="text-2xl font-black text-slate-800">0%</h3>
-    <p class="text-[10px] font-black text-slate-400 uppercase">Taxa Não Conformidade</p>
-    <div class="mt-4 pt-4 border-t border-slate-100">
-      <p id="ncCount" class="text-[10px] font-bold text-slate-500 uppercase">0 instrumentos NC</p>
-    </div>
-  </div>
-
-  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-blue-800 shadow-lg">
-        <i data-lucide="briefcase"></i>
-      </div>
-    </div>
-    <h3 class="text-2xl font-black text-slate-800">12</h3>
-    <p class="text-[10px] font-black text-slate-400 uppercase">Ordens em Aberto</p>
-    <div class="mt-4 pt-4 border-t border-slate-100">
-      <p class="text-[10px] font-bold text-slate-500 uppercase">Total geral pendente</p>
-    </div>
-  </div>
-
-  <!-- SERVIÇOS EXTERNOS (com bloco removido) -->
-  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-slate-900 shadow-lg">
-        <i data-lucide="external-link"></i>
-      </div>
-      <span class="text-[9px] font-black text-slate-400 uppercase">Serviços Externos</span>
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 border-b">
+                    <tr class="text-left text-slate-400 uppercase text-[10px] font-black">
+                        <th class="px-6 py-4">OS</th>
+                        <th class="px-6 py-4">Instrumento</th>
+                        <th class="px-6 py-4">Responsável</th>
+                        <th class="px-6 py-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="osTable"></tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 text-xs">
-      <div class="flex justify-between"><span>No prazo</span><span class="font-black text-emerald-600">08</span></div>
-      <div class="flex justify-between"><span>Atrasado</span><span class="font-black text-rose-600">02</span></div>
-      <div class="flex justify-between"><span>Análise</span><span class="font-black text-amber-600">01</span></div>
-      <div class="flex justify-between"><span>Concluído</span><span class="font-black text-blue-600">01</span></div>
+    <div id="instruments" class="page">
+        <h1 class="text-2xl font-bold text-slate-800 mb-4">Instrumentos</h1>
+        <div class="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-slate-500">
+            Interface de Gerenciamento de Instrumentos em desenvolvimento...
+        </div>
     </div>
 
-    <!-- bloco removido: Lead Time / Retrabalho / NC Serv -->
-
-  </div>
-
-  <!-- CRONOGRAMA -->
-  <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white bg-emerald-600 shadow-lg">
-        <i data-lucide="target"></i>
-      </div>
-      <span id="schedulePercentage" class="text-xl font-black text-emerald-600">0%</span>
-    </div>
-    <div class="text-xs space-y-1">
-      <div class="flex justify-between"><span>Realizado:</span><span id="realizadas" class="font-black text-emerald-700">0</span></div>
-      <div class="flex justify-between"><span>Planejado:</span><span id="previstas" class="font-black">0</span></div>
-      <div class="flex justify-between border-t pt-1 text-rose-600">
-        <span>Faltante:</span><span id="faltante" class="font-black">0</span>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- GRÁFICOS -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-  <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-    <h3 class="text-xs font-black uppercase text-slate-800 flex items-center gap-2 mb-4">
-      <i data-lucide="activity" class="text-blue-500"></i>
-      Execução Mensal vs Previsto
-    </h3>
-    <canvas id="barChart" height="120"></canvas>
-  </div>
-
-  <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-    <h3 class="text-xs font-black uppercase text-slate-800 flex items-center gap-2 mb-4">
-      <i data-lucide="calendar" class="text-amber-500"></i>
-      Previsto por Dia
-    </h3>
-    <canvas id="areaChart" height="120"></canvas>
-  </div>
-
-</div>
-
-<!-- EVOLUÇÃO -->
-<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-  <div class="flex justify-between mb-4">
-    <h3 class="text-xs font-black uppercase text-slate-800 flex items-center gap-2">
-      <i data-lucide="trending-up" class="text-emerald-500"></i>
-      Evolução do Parque de Instrumentos
-    </h3>
-    <div class="flex bg-slate-100 p-1 rounded-lg">
-      <button id="btnAnnual" class="px-3 py-1 text-[10px] font-black bg-white shadow text-blue-600 rounded-md">Anual</button>
-      <button id="btnMonthly" class="px-3 py-1 text-[10px] font-black text-slate-500 rounded-md">Mensal</button>
-    </div>
-  </div>
-  <canvas id="lineChart" height="100"></canvas>
-</div>
-
-<!-- TABELA OS -->
-<div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-  <div class="p-6 border-b flex justify-between">
-    <h3 class="text-xs font-black uppercase text-slate-800 flex items-center gap-2">
-      <i data-lucide="clipboard-list" class="text-blue-500"></i>
-      Ordens em Aberto
-    </h3>
-  </div>
-  <table class="w-full text-sm">
-    <thead class="bg-slate-50 border-b">
-      <tr>
-        <th class="px-4 py-2">OS</th>
-        <th class="px-4 py-2">Instrumento</th>
-        <th class="px-4 py-2">Responsável</th>
-        <th class="px-4 py-2">Prazo</th>
-        <th class="px-4 py-2">Status</th>
-      </tr>
-    </thead>
-    <tbody id="osTable"></tbody>
-  </table>
-</div>
-
+    <div id="calibrations" class="page"><h1 class="text-2xl font-bold">Calibrações</h1></div>
+    <div id="labs" class="page"><h1 class="text-2xl font-bold">Laboratórios</h1></div>
+    <div id="nc" class="page"><h1 class="text-2xl font-bold">Não Conformidades</h1></div>
+    <div id="reports" class="page"><h1 class="text-2xl font-bold">Relatórios</h1></div>
 </div>
 
 <script>
-// ===== MOCK DATA (igual React) =====
-const instruments = [
-  { name:"Paquímetro", nonConforming:false },
-  { name:"Micrômetro", nonConforming:true },
-  { name:"Multímetro", nonConforming:false },
-  { name:"Relógio Comparador", nonConforming:true },
-  { name:"Manômetro", nonConforming:false },
+// DADOS
+const instrumentData = [
+    { name:"Paquímetro", nc:false },
+    { name:"Micrômetro", nc:true },
+    { name:"Multímetro", nc:false },
+    { name:"Relógio", nc:true },
+    { name:"Manômetro", nc:false },
 ];
 
-const monthlyTrendData = [
-  { month:'Jan', realizadas:45, previstas:48 },
-  { month:'Fev', realizadas:52, previstas:50 },
-  { month:'Mar', realizadas:48, previstas:55 },
-  { month:'Abr', realizadas:61, previstas:60 },
-  { month:'Mai', realizadas:35, previstas:42 },
-];
-
-const dailyPlannedData = [
-  { day:1,qtd:2 },{ day:3,qtd:5 },{ day:5,qtd:3 },{ day:8,qtd:8 },
-  { day:10,qtd:4 },{ day:15,qtd:12 },{ day:20,qtd:6 },{ day:25,qtd:3 }
-];
-
-const annualData = [
-  { period:'2020', total:850 },
-  { period:'2021', total:920 },
-  { period:'2022', total:980 },
-  { period:'2023', total:1020 },
-  { period:'2024', total:1052 },
-];
-
-const monthlyData = [
-  { period:'Jan', total:1020 },
-  { period:'Fev', total:1035 },
-  { period:'Mar', total:1042 },
-  { period:'Abr', total:1050 },
-  { period:'Mai', total:1052 },
+const monthlyTrend = [
+    { month:'Jan', real:45, prev:48 },
+    { month:'Fev', real:52, prev:50 },
+    { month:'Mar', real:48, prev:55 },
+    { month:'Abr', real:61, prev:60 },
+    { month:'Mai', real:35, prev:42 },
 ];
 
 const workOrders = [
-  { id:"OS-8891", name:"Micrômetro", tech:"Ricardo", date:"2024-05-22", status:"Em andamento" },
-  { id:"OS-8892", name:"Multímetro", tech:"Ana Paula", date:"2024-05-20", status:"Aberta" },
-  { id:"OS-8895", name:"Relógio Comparador", tech:"João Silva", date:"2024-05-25", status:"Aberta" },
+    { id:"OS-8891", name:"Micrômetro", tech:"Ricardo", status:"Em andamento" },
+    { id:"OS-8892", name:"Multímetro", tech:"Ana Paula", status:"Aberta" },
+    { id:"OS-8895", name:"Relógio Comparador", tech:"João Silva", status:"Aberta" },
 ];
 
-// ===== KPIs =====
-const total = instruments.length;
-const nc = instruments.filter(i=>i.nonConforming).length;
-const ncPercent = ((nc/total)*100).toFixed(1);
-
-document.getElementById("totalInstruments").innerText = total;
-document.getElementById("ncPercentage").innerText = ncPercent+"%";
-document.getElementById("ncCount").innerText = nc+" instrumentos NC";
-
-// Cronograma (Maio)
-const current = monthlyTrendData[4];
-const schedule = ((current.realizadas/current.previstas)*100).toFixed(1);
-document.getElementById("schedulePercentage").innerText = schedule+"%";
-document.getElementById("realizadas").innerText = current.realizadas;
-document.getElementById("previstas").innerText = current.previstas;
-document.getElementById("faltante").innerText = current.previstas-current.realizadas;
-
-// ===== BAR CHART =====
-new Chart(document.getElementById("barChart"), {
-  type:"bar",
-  data:{
-    labels: monthlyTrendData.map(d=>d.month),
-    datasets:[
-      { label:"Previstas", data:monthlyTrendData.map(d=>d.previstas), backgroundColor:"#e2e8f0" },
-      { label:"Realizadas", data:monthlyTrendData.map(d=>d.realizadas), backgroundColor:"#2563eb" }
-    ]
-  }
-});
-
-// ===== AREA CHART =====
-new Chart(document.getElementById("areaChart"), {
-  type:"line",
-  data:{
-    labels: dailyPlannedData.map(d=>d.day),
-    datasets:[
-      { label:"Qtd", data:dailyPlannedData.map(d=>d.qtd), borderColor:"#f59e0b", backgroundColor:"rgba(245,158,11,0.2)", fill:true }
-    ]
-  }
-});
-
-// ===== LINE CHART (TOGGLE) =====
-let currentChart;
-function renderLine(data){
-  if(currentChart) currentChart.destroy();
-  currentChart = new Chart(document.getElementById("lineChart"), {
-    type:"line",
-    data:{
-      labels:data.map(d=>d.period),
-      datasets:[{ label:"Total", data:data.map(d=>d.total), borderColor:"#2563eb", tension:0.3 }]
-    }
-  });
-}
-renderLine(annualData);
-
-document.getElementById("btnAnnual").onclick = ()=>renderLine(annualData);
-document.getElementById("btnMonthly").onclick = ()=>renderLine(monthlyData);
-
-// ===== TABLE =====
-const tbody = document.getElementById("osTable");
-workOrders.forEach(os=>{
-  tbody.innerHTML += `
-    <tr class="border-b hover:bg-slate-50">
-      <td class="px-4 py-2 font-bold">${os.id}</td>
-      <td class="px-4 py-2">${os.name}</td>
-      <td class="px-4 py-2">${os.tech}</td>
-      <td class="px-4 py-2">${os.date}</td>
-      <td class="px-4 py-2 text-blue-600 font-bold">${os.status}</td>
-    </tr>
-  `;
-});
-
-// icons
-lucide.createIcons();
-</script>
-
-</body>
-</html>
-<!-- OUTRAS PÁGINAS -->
-<div id="instruments" class="page">
-
-<div class="space-y-6">
-
-  <!-- HEADER -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-bold text-slate-800">Instrumentos</h1>
-      <p class="text-slate-500">Gerenciamento completo do inventário metrológico</p>
-    </div>
-    <div class="flex items-center space-x-3">
-      <button onclick="exportInstrumentsCSV()"
-        class="flex items-center px-4 py-2 border border-slate-200 bg-white text-slate-700 rounded-lg hover:bg-slate-50 font-bold text-sm shadow-sm">
-        <i data-lucide="download" class="w-4 mr-2 text-blue-600"></i>
-        Exportar Geral (CSV)
-      </button>
-      <button onclick="openInstrumentModal()"
-        class="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-lg font-bold text-sm">
-        <i data-lucide="plus" class="w-4 mr-2"></i>
-        Novo Instrumento
-      </button>
-    </div>
-  </div>
-
-  <!-- FILTROS -->
-  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-    <div class="relative w-full md:w-96">
-      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4"></i>
-      <input 
-        id="searchInstrument"
-        type="text" 
-        placeholder="Filtrar por código, tipo, fabricante..." 
-        class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        oninput="renderInstruments()"
-      />
-    </div>
-
-    <div class="flex items-center px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-600 font-bold">
-      <i data-lucide="filter" class="w-4 mr-2 text-slate-400"></i>
-      <select id="statusFilter" class="bg-transparent focus:outline-none" onchange="renderInstruments()">
-        <option value="all">Todos os Status</option>
-        <option value="ACTIVE">Ativos</option>
-        <option value="INACTIVE">Inativos</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- TABELA -->
-  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="bg-slate-50 border-b border-slate-200">
-            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Equipamento</th>
-            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Disponibilidade</th>
-            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Vencimento</th>
-            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Depto</th>
-            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Ações</th>
-          </tr>
-        </thead>
-        <tbody id="instrumentTable" class="divide-y divide-slate-100"></tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
-</div>
-
-
-<div id="calibrations" class="page">
-  <h1 class="text-xl font-bold">Calibrações</h1>
-</div>
-
-<div id="labs" class="page">
-  <h1 class="text-xl font-bold">Laboratórios</h1>
-</div>
-
-<div id="nc" class="page">
-  <h1 class="text-xl font-bold">Não Conformidades</h1>
-</div>
-
-<div id="reports" class="page">
-  <h1 class="text-xl font-bold">Relatórios</h1>
-</div>
-
-</div>
-
-<script>
-// MENU
-function showPage(pageId) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-  document.getElementById(pageId).classList.add('active');
-  event.target.classList.add('active');
+// NAVEGAÇÃO
+function showPage(pageId, element) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    
+    document.getElementById(pageId).classList.add('active');
+    element.classList.add('active');
 }
 
-// ===== DADOS MOCK =====
-const instruments = [
-  { nonConforming:false },
-  { nonConforming:true },
-  { nonConforming:false },
-  { nonConforming:true },
-  { nonConforming:false },
-];
+// INICIALIZAÇÃO
+window.onload = () => {
+    lucide.createIcons();
 
-const monthlyTrendData = [
-  { month:'Jan', realizadas:45, previstas:48 },
-  { month:'Fev', realizadas:52, previstas:50 },
-  { month:'Mar', realizadas:48, previstas:55 },
-  { month:'Abr', realizadas:61, previstas:60 },
-  { month:'Mai', realizadas:35, previstas:42 },
-];
+    // KPIs
+    const total = instrumentData.length;
+    const ncCount = instrumentData.filter(i => i.nc).length;
+    document.getElementById("totalInstruments").innerText = total;
+    document.getElementById("ncPercentage").innerText = ((ncCount/total)*100).toFixed(1) + "%";
+    
+    const mai = monthlyTrend[4];
+    document.getElementById("schedulePercentage").innerText = ((mai.real/mai.prev)*100).toFixed(1) + "%";
 
-const workOrders = [
-  { id:"OS-8891", name:"Micrômetro", tech:"Ricardo", date:"2024-05-22", status:"Em andamento" },
-  { id:"OS-8892", name:"Multímetro", tech:"Ana Paula", date:"2024-05-20", status:"Aberta" },
-];
+    // TABELA
+    const tbody = document.getElementById("osTable");
+    workOrders.forEach(os => {
+        tbody.innerHTML += `
+            <tr class="border-b hover:bg-slate-50 text-slate-700">
+                <td class="px-6 py-4 font-bold text-blue-600">${os.id}</td>
+                <td class="px-6 py-4">${os.name}</td>
+                <td class="px-6 py-4">${os.tech}</td>
+                <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs font-bold">${os.status}</span></td>
+            </tr>
+        `;
+    });
 
-// KPIs
-const total = instruments.length;
-const nc = instruments.filter(i=>i.nonConforming).length;
-const ncPercent = ((nc/total)*100).toFixed(1);
+    // GRÁFICOS
+    new Chart(document.getElementById("barChart"), {
+        type: 'bar',
+        data: {
+            labels: monthlyTrend.map(d => d.month),
+            datasets: [
+                { label: 'Previsto', data: monthlyTrend.map(d => d.prev), backgroundColor: '#e2e8f0' },
+                { label: 'Realizado', data: monthlyTrend.map(d => d.real), backgroundColor: '#2563eb' }
+            ]
+        },
+        options: { responsive: true, plugins: { title: { display: true, text: 'Execução Mensal' } } }
+    });
 
-document.getElementById("totalInstruments").innerText = total;
-document.getElementById("ncPercentage").innerText = ncPercent+"%";
-document.getElementById("ncCount").innerText = nc+" instrumentos NC";
-
-const current = monthlyTrendData[4];
-const schedule = ((current.realizadas/current.previstas)*100).toFixed(1);
-document.getElementById("schedulePercentage").innerText = schedule+"%";
-document.getElementById("realizadas").innerText = current.realizadas;
-document.getElementById("previstas").innerText = current.previstas;
-document.getElementById("faltante").innerText = current.previstas-current.realizadas;
-
-// GRÁFICOS
-new Chart(document.getElementById("barChart"), {
-  type:"bar",
-  data:{
-    labels: monthlyTrendData.map(d=>d.month),
-    datasets:[
-      { label:"Previstas", data:monthlyTrendData.map(d=>d.previstas), backgroundColor:"#e2e8f0" },
-      { label:"Realizadas", data:monthlyTrendData.map(d=>d.realizadas), backgroundColor:"#2563eb" }
-    ]
-  }
-});
-
-new Chart(document.getElementById("areaChart"), {
-  type:"line",
-  data:{
-    labels: monthlyTrendData.map(d=>d.month),
-    datasets:[
-      { label:"Qtd", data:monthlyTrendData.map(d=>d.realizadas), borderColor:"#f59e0b", backgroundColor:"rgba(245,158,11,0.2)", fill:true }
-    ]
-  }
-});
-
-// TABELA
-const tbody = document.getElementById("osTable");
-workOrders.forEach(os=>{
-  tbody.innerHTML += `
-    <tr class="border-b hover:bg-slate-50">
-      <td class="px-4 py-2 font-bold">${os.id}</td>
-      <td class="px-4 py-2">${os.name}</td>
-      <td class="px-4 py-2">${os.tech}</td>
-      <td class="px-4 py-2">${os.date}</td>
-      <td class="px-4 py-2 text-blue-600 font-bold">${os.status}</td>
-    </tr>
-  `;
-});
-
-// Ícones
-lucide.createIcons();
+    new Chart(document.getElementById("areaChart"), {
+        type: 'line',
+        data: {
+            labels: monthlyTrend.map(d => d.month),
+            datasets: [{ 
+                label: 'Volume de Calibrações', 
+                data: monthlyTrend.map(d => d.real), 
+                fill: true, 
+                borderColor: '#f59e0b', 
+                backgroundColor: 'rgba(245,158,11,0.1)',
+                tension: 0.4 
+            }]
+        },
+        options: { responsive: true }
+    });
+};
 </script>
-
 </body>
 </html>

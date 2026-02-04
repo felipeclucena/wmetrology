@@ -208,8 +208,73 @@ body {
 
 <!-- OUTRAS PÁGINAS -->
 <div id="instruments" class="page">
-  <h1 class="text-xl font-bold">Instrumentos</h1>
+
+<div class="space-y-6">
+
+  <!-- HEADER -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Instrumentos</h1>
+      <p class="text-slate-500">Gerenciamento completo do inventário metrológico</p>
+    </div>
+    <div class="flex items-center space-x-3">
+      <button onclick="exportInstrumentsCSV()"
+        class="flex items-center px-4 py-2 border border-slate-200 bg-white text-slate-700 rounded-lg hover:bg-slate-50 font-bold text-sm shadow-sm">
+        <i data-lucide="download" class="w-4 mr-2 text-blue-600"></i>
+        Exportar Geral (CSV)
+      </button>
+      <button onclick="openInstrumentModal()"
+        class="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-lg font-bold text-sm">
+        <i data-lucide="plus" class="w-4 mr-2"></i>
+        Novo Instrumento
+      </button>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="relative w-full md:w-96">
+      <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4"></i>
+      <input 
+        id="searchInstrument"
+        type="text" 
+        placeholder="Filtrar por código, tipo, fabricante..." 
+        class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+        oninput="renderInstruments()"
+      />
+    </div>
+
+    <div class="flex items-center px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-600 font-bold">
+      <i data-lucide="filter" class="w-4 mr-2 text-slate-400"></i>
+      <select id="statusFilter" class="bg-transparent focus:outline-none" onchange="renderInstruments()">
+        <option value="all">Todos os Status</option>
+        <option value="ACTIVE">Ativos</option>
+        <option value="INACTIVE">Inativos</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200">
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Equipamento</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Disponibilidade</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Vencimento</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Depto</th>
+            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="instrumentTable" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
+</div>
+
 
 <div id="calibrations" class="page">
   <h1 class="text-xl font-bold">Calibrações</h1>
